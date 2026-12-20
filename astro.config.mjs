@@ -1,11 +1,9 @@
 // @ts-check
 import { defineConfig, envField } from "astro/config";
-import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import cloudflare from "@astrojs/cloudflare";
 import partytown from "@astrojs/partytown";
 import tailwindcss from "@tailwindcss/vite";
-import svgo from "vite-plugin-svgo";
 
 // https://astro.build/config
 export default defineConfig({
@@ -52,27 +50,12 @@ export default defineConfig({
     },
   },
   integrations: [
-    mdx(),
     sitemap(),
     partytown({
       config: { forward: ["dataLayer.push"] },
     }),
   ],
   vite: {
-    plugins: [
-      tailwindcss(),
-      svgo({
-        plugins: [
-          {
-            name: "preset-default",
-            params: {
-              overrides: {
-                removeViewBox: false,
-              },
-            },
-          },
-        ],
-      }),
-    ],
+    plugins: [tailwindcss()],
   },
 });

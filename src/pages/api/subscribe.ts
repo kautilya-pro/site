@@ -1,9 +1,7 @@
 import type { APIRoute } from "astro";
-import disposableDomains from "disposable-email-domains";
+import { isDisposableEmail } from "@visulima/disposable-email-domains/edge";
 import { env } from "cloudflare:workers";
 import { TURNSTILE_SECRET_KEY } from "astro:env/server";
-
-const disposableSet = new Set(disposableDomains);
 
 export const POST: APIRoute = async ({ request }) => {
   try {
@@ -85,8 +83,7 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     // 4. Temporary Email Check (Level 1 Strictness)
-    const domain = email.split("@")[1].toLowerCase();
-    if (disposableSet.has(domain)) {
+    if (isDisposableEmail(email)) {
       return new Response(
         JSON.stringify({
           success: false,
