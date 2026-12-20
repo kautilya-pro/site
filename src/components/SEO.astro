@@ -48,19 +48,13 @@ if (updatedDate) {
 }
 ---
 
-<!-- Article-specific OpenGraph -->{
-  isArticle && date && (
-    <meta property="article:published_time" content={date.toISOString()} />
-  )
-}
-{
-  isArticle && updatedDate && (
-    <meta
-      property="article:modified_time"
-      content={updatedDate.toISOString()}
-    />
-  )
-}
+<!-- Article-specific OpenGraph -->
+{isArticle && date && (
+  <meta property="article:published_time" content={date.toISOString()} />
+)}
+{isArticle && updatedDate && (
+  <meta property="article:modified_time" content={updatedDate.toISOString()} />
+)}
 {isArticle && <meta property="article:author" content={AUTHOR_NAME} />}
 
 <!-- Twitter Creator -->

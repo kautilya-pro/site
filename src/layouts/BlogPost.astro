@@ -76,15 +76,14 @@ const {
         <!-- Article Header -->
         <header class="article-header">
           <nav aria-label="Breadcrumb" class="mb-8">
-            <ol
-              class="flex items-center space-x-2 font-mono text-[0.85rem] text-[var(--color-ink-muted)]"
-            >
+            <ol class="flex items-center space-x-2 font-mono text-[0.85rem] text-[var(--color-ink-muted)]">
               <li>
                 <a
                   href="/"
                   class="transition-colors hover:text-[var(--color-accent)]"
-                  >home</a
                 >
+                  home
+                </a>
               </li>
               <li>
                 <span class="text-[var(--color-ink-faint)] opacity-60">/</span>
@@ -93,8 +92,9 @@ const {
                 <a
                   href={`/${series}/`}
                   class="transition-colors hover:text-[var(--color-accent)]"
-                  >{series}</a
                 >
+                  {series}
+                </a>
               </li>
               <li>
                 <span class="text-[var(--color-ink-faint)] opacity-60">/</span>
@@ -105,36 +105,30 @@ const {
           <h1 class="article-title">{title}</h1>
           <p class="article-description">{description}</p>
 
-          <div
-            class="article-meta mt-6 !mb-0 font-mono text-sm text-[var(--color-ink-faint)]"
-          >
+          <div class="article-meta mt-6 !mb-0 font-mono text-sm text-[var(--color-ink-faint)]">
             <span class="mr-2">Published:</span>
             <FormattedDate date={date} />
-            {
-              updatedDate && (
-                <>
-                  <span class="meta-separator mx-2">·</span>
-                  <span class="updated-label">
-                    Updated <FormattedDate date={updatedDate} />
-                  </span>
-                </>
-              )
-            }
+            {updatedDate && (
+              <>
+                <span class="meta-separator mx-2">·</span>
+                <span class="updated-label">
+                  Updated <FormattedDate date={updatedDate} />
+                </span>
+              </>
+            )}
           </div>
         </header>
 
-        {
-          heroImage && (
-            <Image
-              src={heroImage}
-              alt={`Hero image for ${title}`}
-              class="article-hero-image h-auto w-full rounded-xl border border-[var(--color-border)] shadow-sm"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          )
-        }
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt={`Hero image for ${title}`}
+            class="article-hero-image h-auto w-full rounded-xl border border-[var(--color-border)] shadow-sm"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        )}
 
         <hr class="article-divider" />
 
@@ -169,7 +163,8 @@ const {
             data-lang="en"
             data-loading="lazy"
             crossorigin="anonymous"
-            async></script>
+            async
+          ></script>
         </section>
       </article>
 
@@ -188,10 +183,10 @@ const {
 
 <style>
   /* ──────────────────────────────────────────────────────────
-	 * READING EXPERIENCE — Scoped Theme-Aware Palette
-	 * Uses color-scheme + light-dark() scoped to the article
-	 * container so it does NOT affect header/footer/site chrome.
-	 * ────────────────────────────────────────────────────────── */
+  	 * READING EXPERIENCE — Scoped Theme-Aware Palette
+  	 * Uses color-scheme + light-dark() scoped to the article
+  	 * container so it does NOT affect header/footer/site chrome.
+  	 * ────────────────────────────────────────────────────────── */
 
   /* ── Scroll-Driven Progress Bar ── */
   @keyframes progress-grow {

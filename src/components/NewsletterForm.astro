@@ -39,16 +39,14 @@ import { PUBLIC_TURNSTILE_SITE_KEY } from "../consts";
         data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
         data-theme="auto"
         data-action="subscribe"
-      >
-      </div>
+      ></div>
     </div>
 
     {/* Feedback Message Area */}
     <div
       class="form-message js-form-message mt-3 font-mono text-sm"
       aria-live="polite"
-    >
-    </div>
+    ></div>
   </form>
 
   <div class="newsletter-footer font-mono">
@@ -60,7 +58,8 @@ import { PUBLIC_TURNSTILE_SITE_KEY } from "../consts";
   is:inline
   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
   async
-  defer></script>
+  defer
+></script>
 
 <script>
   const forms = document.querySelectorAll(".js-subscribe-form");
