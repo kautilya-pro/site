@@ -19,3 +19,30 @@ export const GUMROAD_URL = "https://kautilyapro.gumroad.com";
 // Newsletter form Turnstile Site Key (Update in your Cloudflare dashboard)
 // Use the dummy key for local testing (always passes)
 export { PUBLIC_TURNSTILE_SITE_KEY } from "astro:env/client";
+
+export interface Certification {
+  id: string;
+  title: string;
+  issuer: string;
+  issued: string;
+  issuedLabel: string;
+  expires?: string;
+  expiresLabel?: string;
+  verifyUrl: string;
+  badgeAlt: string;
+}
+
+export const CERTIFICATIONS: Certification[] = [
+  {
+    id: "ccar-f",
+    title: "Claude Certified Architect – Foundations",
+    issuer: "Anthropic",
+    issued: "2026-12-12",
+    issuedLabel: "Dec 2026",
+    expires: "2027-12-12",
+    expiresLabel: "Dec 2027",
+    verifyUrl:
+      "https://www.credly.com/badges/d46d9af6-aa46-4487-9732-01e87e2f6000/public_url",
+    badgeAlt: "Claude Certified Architect – Foundations digital badge",
+  },
+];
