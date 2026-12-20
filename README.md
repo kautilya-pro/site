@@ -4,8 +4,6 @@
 
 The personal blog of **Kautilya Bhardwaj** — Systems Architect, 10+ YoE. Built in public as a living artifact of engineering practice.
 
-[![CI](https://github.com/kautilya-pro/site/actions/workflows/ci.yml/badge.svg)](https://github.com/kautilya-pro/site/actions/workflows/ci.yml)
-
 ---
 
 ## Architecture
@@ -13,16 +11,16 @@ The personal blog of **Kautilya Bhardwaj** — Systems Architect, 10+ YoE. Built
 ```mermaid
 graph LR
     subgraph "GitHub"
-        A[("Source Code\n(main branch)")] -->|git push| B["GitHub Actions\nCI Pipeline"]
+        A[("Source Code\n(main branch)")] -->|git push| B["Cloudflare Workers Builds\n(Node 26)"]
         D[("GitHub Discussions")] -->|Giscus embed| F
     end
 
-    subgraph "Cloudflare Pages"
-        B -->|deploy| C["Edge Network\n(workerd runtime)\nHybrid SSR"]
+    subgraph "Cloudflare Workers"
+        B -->|cf deploy --prebuilt| C["Edge Network\n(workerd runtime)\nHybrid SSR"]
     end
 
     subgraph "Astro / Vite Runtime"
-        E["Content Collections\n(Zod-validated MD/MDX)"] -->|build| C
+        E["Content Collections\n(Zod-validated Markdown)"] -->|build| C
         G["Env Schema\n(astro:env)"] --> C
         F["Digital Hub / Blog\n(Hybrid Pre-rendered)"]
     end
@@ -34,8 +32,8 @@ graph LR
 
 | Principle                     | Implementation                                                                            |
 | ----------------------------- | ----------------------------------------------------------------------------------------- |
-| **Zero operational overhead** | No databases, no backend. Comments via Giscus (GitHub Discussions).                       |
-| **Edge-first / Hybrid**       | Cloudflare Pages `workerd` with `output: "server"`. Content is pre-rendered for speed.    |
+| **Zero operational overhead** | Serverless edge hosting on Cloudflare Workers with D1 storage for newsletter signups.     |
+| **Edge-first / Hybrid**       | Cloudflare Workers `workerd` with `output: "server"`. Content is pre-rendered for speed.  |
 | **Build-time correctness**    | Zod schemas validate every frontmatter field. Malformed content fails CI, not production. |
 | **Near-zero client JS**       | No framework JS. Minimal inline JS for ToC scroll-spy. Giscus/GA load via Partytown.      |
 
@@ -45,27 +43,26 @@ graph LR
 - **Markdown Co-location**: Blog post images are co-located within `src/content/blog/` folders to leverage Astro's relative path optimization.
 - **astro:assets**: The project uses Astro's `<Image />` component (e.g., on the homepage) for native optimization, preventing layout shift.
 
-> **IMPORTANT**: Cloudflare Image Resizing is enabled via the `@astrojs/cloudflare` adapter (`imageService: "cloudflare"` in prod).
+> **NOTE**: Build-time image optimization is enabled via the `@astrojs/cloudflare` adapter (`imageService: "compile"`).
 
 ---
 
 ## Tech Stack
 
-| Layer     | Technology                                       | Version                  |
-| --------- | ------------------------------------------------ | ------------------------ |
-| Framework | [Astro](https://astro.build)                     | `6.x`                    |
-| Bundler   | [Vite](https://vite.dev)                         | `7.x`                    |
-| Hosting   | [Cloudflare Pages](https://pages.cloudflare.com) | `workerd` edge (Hybrid)  |
-| Styling   | [Tailwind CSS](https://tailwindcss.com)          | `4.x`                    |
-| Content   | MDX support                                      | `@astrojs/mdx`           |
-| Comments  | [Giscus](https://giscus.app)                     | GitHub Discussions       |
-| Analytics | Google Analytics                                 | via `@astrojs/partytown` |
+| Layer     | Technology                                           | Version                  |
+| --------- | ---------------------------------------------------- | ------------------------ |
+| Framework | [Astro](https://astro.build)                         | `7.x`                    |
+| Bundler   | [Vite](https://vite.dev)                             | `8.x`                    |
+| Hosting   | [Cloudflare Workers](https://workers.cloudflare.com) | `workerd` edge (`cf`)    |
+| Styling   | [Tailwind CSS](https://tailwindcss.com)              | `4.x`                    |
+| Comments  | [Giscus](https://giscus.app)                         | GitHub Discussions       |
+| Analytics | Google Analytics                                     | via `@astrojs/partytown` |
 
 ---
 
 ## Local Development
 
-**Prerequisites**: Node.js ≥ 22.12.0
+**Prerequisites**: Node.js ≥ 22.23.4 (Cloudflare Workers Builds runs Node 26)
 
 ```bash
 # Clone and install
@@ -79,27 +76,34 @@ cp .env.example .env # Configure Giscus & GA keys
 # Development server (http://localhost:4321)
 npm run dev
 
-# Production build (validates Cloudflare Pages output)
+# Production build (outputs Cloudflare Build Output v1)
 npm run build
 
 # Type & schema validation
 npm run astro:check
+
+# Generate Cloudflare Worker binding types
+npm run generate-types
 ```
 
 ### Commands
 
-| Command               | Action                               |
-| --------------------- | ------------------------------------ |
-| `npm run dev`         | Start dev server at `localhost:4321` |
-| `npm run build`       | Build production site to `./dist/`   |
-| `npm run preview`     | Preview production build locally     |
-| `npm run astro:check` | Validate types and Zod schemas       |
+| Command                  | Action                                              |
+| ------------------------ | --------------------------------------------------- |
+| `npm run dev`            | Start dev server at `localhost:4321`                |
+| `npm run build`          | Build production output to `.cloudflare/output/v1/` |
+| `npm run preview`        | Preview production build locally                    |
+| `npm run deploy`         | Deploy to Cloudflare Workers via `cf deploy`        |
+| `npm run astro:check`    | Validate types and Zod schemas                      |
+| `npm run generate-types` | Generate Worker binding types via `cf`              |
+| `npm run lint`           | Run ESLint across `src/`                            |
+| `npm run format`         | Format repository files with Prettier               |
 
 ---
 
 ## Content Creation
 
-All blog posts live in `src/content/blog/` as Markdown or MDX files. Every post **must** satisfy the Zod schema defined in [`content.config.ts`](src/content.config.ts):
+All blog posts live in `src/content/blog/` as Markdown files. Every post **must** satisfy the Zod schema defined in [`content.config.ts`](src/content.config.ts):
 
 ```yaml
 ---
@@ -124,7 +128,7 @@ Posts with `draft: true` are excluded from builds and sitemaps.
 ## Project Structure
 
 ```text
-├── .github/workflows/ci.yml    # CI pipeline (Node 22, build, type-check)
+├── .husky/                     # Git hooks (lint + Prettier check)
 ├── docs/adr/                   # Architecture Decision Records
 ├── infrastructure/k8s/         # Peripheral microservices (CKA practice)
 ├── public/
@@ -142,7 +146,7 @@ Posts with `draft: true` are excluded from builds and sitemaps.
 │   │   ├── Header.astro
 │   │   └── Footer.astro
 │   ├── content/
-│   │   └── blog/               # Markdown/MDX + co-located images
+│   │   └── blog/               # Markdown + co-located images
 │   ├── layouts/
 │   │   ├── BaseLayout.astro    # Generic page layout (GA tracking)
 │   │   └── BlogPost.astro      # Article layout (ToC, Giscus)
@@ -155,7 +159,7 @@ Posts with `draft: true` are excluded from builds and sitemaps.
 │   ├── consts.ts               # Site-wide constants
 │   └── content.config.ts       # Loader-based Zod schemas
 ├── astro.config.mjs            # Hybrid SSR config + env schema
-├── wrangler.jsonc              # Cloudflare Workers config
+├── cloudflare.config.ts        # Cloudflare Workers config (cf CLI)
 ├── tsconfig.json
 ├── .env.example                # Template for Giscus/GA secrets
 └── package.json
