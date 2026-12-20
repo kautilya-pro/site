@@ -14,21 +14,144 @@ const { headings, type = "both" } = Astro.props;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
-{
-  tocHeadings.length > 0 && (
-    <>
-      {/* Desktop Sidebar TOC */}
-      {type !== "mobile" && (
-        <nav aria-label="Table of Contents (Desktop)" class="toc-desktop">
+{tocHeadings.length > 0 && (
+  <>
+    {/* Desktop Sidebar TOC */}
+    {type !== "mobile" && (
+      <nav aria-label="Table of Contents (Desktop)" class="toc-desktop">
+        <label
+          for="reading-mode"
+          class="toc-reading-toggle"
+          aria-label="Toggle reading mode"
+        >
+          <span aria-hidden="true">📖</span>
+          Reading mode
+        </label>
+        <p class="toc-title">On this page</p>
+        <div class="toc-scroll-area">
+          <ul class="toc-list">
+            {tocHeadings.map((heading) => (
+              <li
+                class:list={[
+                  "toc-item",
+                  heading.depth === 3 && "toc-item--nested",
+                ]}
+              >
+                <a href={`#${heading.slug}`} class="toc-link">
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+            <li class="toc-item mt-6">
+              <a
+                href="#"
+                class="toc-link toc-link--back-to-top flex items-center gap-1.5 transition-colors"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  class="h-4 w-4"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M14.77 12.79a.75.75 0 01-1.06-.02L10 8.832 6.29 12.77a.75.75 0 11-1.08-1.04l4.25-4.5a.75.75 0 011.08 0l4.25 4.5a.75.75 0 01-.02 1.06z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                Back to top
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    )}
+
+    {/* Mobile Floating Capsule (TOC & Back to Top) and Bottom Drawer */}
+    {type !== "desktop" && (
+      <div class="toc-mobile-container">
+        <div class="toc-mobile-capsule">
           <label
             for="reading-mode"
-            class="toc-reading-toggle"
+            class="toc-mobile-reading-mode"
             aria-label="Toggle reading mode"
           >
             <span aria-hidden="true">📖</span>
-            Reading mode
+            <span>Read</span>
           </label>
-          <p class="toc-title">On this page</p>
+          <div class="capsule-divider" />
+          <button
+            type="button"
+            class="toc-mobile-toggle"
+            aria-label="Table of Contents"
+            aria-expanded="false"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-4 w-4"
+            >
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>Contents</span>
+          </button>
+          <div class="capsule-divider" />
+          <button
+            type="button"
+            class="toc-mobile-top"
+            aria-label="Back to Top"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              class="h-4 w-4"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M14.77 12.79a.75.75 0 01-1.06-.02L10 8.832 6.29 12.77a.75.75 0 11-1.08-1.04l4.25-4.5a.75.75 0 011.08 0l4.25 4.5a.75.75 0 01-.02 1.06z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div class="toc-mobile-backdrop" aria-hidden="true" />
+
+        <nav class="toc-mobile-menu" aria-label="Table of Contents (Mobile)">
+          <div class="mb-4 flex items-center justify-between border-b border-[var(--color-border)] pb-4">
+            <p class="toc-title !m-0">On this page</p>
+            <button
+              type="button"
+              class="toc-mobile-close"
+              aria-label="Close Table of Contents"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="h-5 w-5"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
           <div class="toc-scroll-area">
             <ul class="toc-list">
               {tocHeadings.map((heading) => (
@@ -43,13 +166,13 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
                   </a>
                 </li>
               ))}
-              <li class="toc-item mt-6">
+              <li class="toc-item mt-6 mb-4">
                 <a
                   href="#"
                   class="toc-link toc-link--back-to-top flex items-center gap-1.5 transition-colors"
                 >
                   <svg
-                    xmlns="http://www.w3.org/0000.svg"
+                    xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 20 20"
                     fill="currentColor"
                     class="h-4 w-4"
@@ -66,135 +189,10 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
             </ul>
           </div>
         </nav>
-      )}
-
-      {/* Mobile Floating Capsule (TOC & Back to Top) and Bottom Drawer */}
-      {type !== "desktop" && (
-        <div class="toc-mobile-container">
-          <div class="toc-mobile-capsule">
-            <label
-              for="reading-mode"
-              class="toc-mobile-reading-mode"
-              aria-label="Toggle reading mode"
-            >
-              <span aria-hidden="true">📖</span>
-              <span>Read</span>
-            </label>
-            <div class="capsule-divider" />
-            <button
-              type="button"
-              class="toc-mobile-toggle"
-              aria-label="Table of Contents"
-              aria-expanded="false"
-            >
-              <svg
-                xmlns="http://www.w3.org/0000.svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="h-4 w-4"
-              >
-                <line x1="8" y1="6" x2="21" y2="6" />
-                <line x1="8" y1="12" x2="21" y2="12" />
-                <line x1="8" y1="18" x2="21" y2="18" />
-                <line x1="3" y1="6" x2="3.01" y2="6" />
-                <line x1="3" y1="12" x2="3.01" y2="12" />
-                <line x1="3" y1="18" x2="3.01" y2="18" />
-              </svg>
-              <span>Contents</span>
-            </button>
-            <div class="capsule-divider" />
-            <button
-              type="button"
-              class="toc-mobile-top"
-              aria-label="Back to Top"
-              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-            >
-              <svg
-                xmlns="http://www.w3.org/0000.svg"
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                class="h-4 w-4"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M14.77 12.79a.75.75 0 01-1.06-.02L10 8.832 6.29 12.77a.75.75 0 11-1.08-1.04l4.25-4.5a.75.75 0 011.08 0l4.25 4.5a.75.75 0 01-.02 1.06z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div class="toc-mobile-backdrop" aria-hidden="true" />
-
-          <nav class="toc-mobile-menu" aria-label="Table of Contents (Mobile)">
-            <div class="mb-4 flex items-center justify-between border-b border-[var(--color-border)] pb-4">
-              <p class="toc-title !m-0">On this page</p>
-              <button
-                type="button"
-                class="toc-mobile-close"
-                aria-label="Close Table of Contents"
-              >
-                <svg
-                  xmlns="http://www.w3.org/0000.svg"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  class="h-5 w-5"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              </button>
-            </div>
-            <div class="toc-scroll-area">
-              <ul class="toc-list">
-                {tocHeadings.map((heading) => (
-                  <li
-                    class:list={[
-                      "toc-item",
-                      heading.depth === 3 && "toc-item--nested",
-                    ]}
-                  >
-                    <a href={`#${heading.slug}`} class="toc-link">
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-                <li class="toc-item mt-6 mb-4">
-                  <a
-                    href="#"
-                    class="toc-link toc-link--back-to-top flex items-center gap-1.5 transition-colors"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/0000.svg"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      class="h-4 w-4"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        d="M14.77 12.79a.75.75 0 01-1.06-.02L10 8.832 6.29 12.77a.75.75 0 11-1.08-1.04l4.25-4.5a.75.75 0 011.08 0l4.25 4.5a.75.75 0 01-.02 1.06z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                    Back to top
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-      )}
-    </>
-  )
-}
+      </div>
+    )}
+  </>
+)}
 
 <script is:inline>
   (() => {
